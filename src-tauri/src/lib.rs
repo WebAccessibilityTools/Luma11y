@@ -583,10 +583,17 @@ fn restart_app(app: tauri::AppHandle) {
 /// True when the app runs from the Microsoft Store package: MSIX apps are
 /// installed under `WindowsApps`. The Store handles updates, so the built-in
 /// updater must stay off in that case.
+///
+/// Also true for the portable build, marked by an empty `portable` file next
+/// to the executable: the updater would run the NSIS installer instead of
+/// replacing the portable exe.
 #[tauri::command]
 fn is_store_build() -> bool {
     std::env::current_exe()
-        .map(|p| p.components().any(|c| c.as_os_str() == "WindowsApps"))
+        .map(|p| {
+            p.components().any(|c| c.as_os_str() == "WindowsApps")
+                || p.with_file_name("portable").exists()
+        })
         .unwrap_or(false)
 }
 

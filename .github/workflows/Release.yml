@@ -124,6 +124,23 @@ jobs:
         if-no-files-found: error
         path: Luma11y_*.msix
 
+    # Portable: zip of the same exe plus an empty `portable` marker file, which
+    # turns the built-in updater off (see `is_store_build` in lib.rs).
+    # WebView2 must already be installed on the machine.
+    - name: Pack portable zip (windows only)
+      if: matrix.platform == 'windows-latest'
+      shell: pwsh
+      env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      run: |
+        $version = (Get-Content src-tauri/tauri.conf.json | ConvertFrom-Json).version
+        $zip = "Luma11y_${version}_x64-portable.zip"
+        New-Item -ItemType Directory -Path portable -Force | Out-Null
+        Copy-Item src-tauri/target/release/luma11y.exe portable/
+        New-Item -ItemType File -Path portable/portable -Force | Out-Null
+        Compress-Archive -Path portable/* -DestinationPath $zip -Force
+        gh release upload "v$version" $zip --clobber
+
     # Linux: executable only (frontend embedded), no deb/rpm/AppImage. Published
     # as a workflow artifact (Actions tab), not on the release.
     - name: Build (Linux, no bundle)
@@ -142,6 +159,7 @@ jobs:
         path: |
           src-tauri/target/release/bundle/msi/*.msi
           src-tauri/target/release/bundle/nsis/*.exe
+          Luma11y_*-portable.zip
           src-tauri/target/*/release/bundle/dmg/*.dmg
 
     # Note: artifact zips do not keep the executable bit, so run
