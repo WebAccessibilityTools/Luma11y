@@ -1,3 +1,26 @@
+## [0.2.1] - 2026-12-21
+
+### 🚀 Features
+
+- Automatic updates, with release notes in the new "Updates" settings tab
+- Added OkLab support
+- *(a11y)* Support window zooming (Closes #42)
+- Restore always-on-top state on re-open
+- Restore slider display modes on re-open (Closes #56)
+- *(Linux)* First X11 build (executable only)
+- *(MacOS)* Signed and notarized builds
+- *(Windows)* Microsoft Store package
+- *(Windows)* Portable version (zip, no installer)
+
+### 🐛 Bug Fixes
+
+- *(picker)* MacOS, fix shift+wheel shortcut
+- *(picker)* MacOS, various fixes to match Windows picker
+
+### 📚 Documentation
+
+- Added ACCESSIBILITY.md and PRIVACY.md
+
 ## [0.2.0] - 2026-09-11
 
 ### 🚀 Features
